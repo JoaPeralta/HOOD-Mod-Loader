@@ -30,4 +30,4 @@ Setup reuses a verified private Python runtime or downloads the pinned official 
 
 ## License
 
-The loader's original code and documentation are licensed under the [MIT License](LICENSE). Third-party terms and notices remain independent; see [THIRD-PARTY.md](THIRD-PARTY.md) and [notices](notices/). This grant does not cover HOOD, Steam, or separately distributed modules. **MCC and Tactical Sliding are not included or licensed by this repository.**
+The loader's original code and documentation are licensed under the [MIT License](LICENSE). Third-party terms and notices remain independent; see [THIRD-PARTY.md](THIRD-PARTY.md) and [notices](notices/). This grant does not cover HOOD, Steam, or separately distributed modules.
