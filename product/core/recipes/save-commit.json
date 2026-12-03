@@ -1,0 +1,12 @@
+{
+  "target": "scripts/autoload/save_game.gd",
+  "base": "c91d454f1c6dd720a5bd4f53b792ee8827b6896e53f60ddb937d14018b5f7447",
+  "result": "cd6f459262d95c5ad31c9af032716f5f4210bb12998b605cbe325fc9c547d096",
+  "edits": [
+    [1678, 1678, ["\tvar hood_loader_path := preload(\"res://hood_loader/native_save.gd\").external_slot(self, ", [1655, 1660], ")\n\tif not hood_loader_path.is_empty():\n\t\treturn hood_loader_path\n"]],
+    [24939, 24939, ["\tvar hood_loader_had_header: bool = ", [24940, 24949], ".has(\"hood_modular\")\n\tvar hood_loader_previous: Variant = ", [24940, 24949], ".get(\"hood_modular\")\n"]],
+    [25134, 25134, ["\tpreload(\"res://hood_loader/native_save.gd\").retain_header(self, ", [24940, 24949], ", hood_loader_had_header, hood_loader_previous, preload(\"res://hood_loader/native_save.gd\").slot_number(", [931, 935], "))\n"]],
+    [37788, 37788, ["\t\t\tpreload(\"res://hood_loader/native_save.gd\").record_write(", [37772, 37778], ", ", [37636, 37640], ")\n"]],
+    [38008, 38040, ["\tvar hood_loader_saved := ", [38016, 38020], ".store_string(", [37636, 37640], ")\n\t", [38016, 38020], ".close()\n\tif hood_loader_saved:\n\t\tpreload(\"res://hood_loader/native_save.gd\").record_write(", [37772, 37778], ", ", [37636, 37640], ")\n\treturn hood_loader_saved\n"]]
+  ]
+}

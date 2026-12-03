@@ -1,0 +1,6 @@
+HOOD Mod Loader includes the Python Software Foundation's CPython 3.14.10 embeddable runtime for Windows x64.
+Source: https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip
+Publisher digest: https://www.python.org/downloads/release/python-31410/
+Archive SHA-256: 90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159
+Only python314._pth is customized to include the application directory. All vendor binaries are unmodified.
+Retain runtime/LICENSE.txt, including the vendor and Microsoft distribution terms. No endorsement is implied.

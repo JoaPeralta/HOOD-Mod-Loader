@@ -1,0 +1,89 @@
+{
+  "scope": "Third-party notice supplement only. These exact source extracts and files do not license HOOD Mod Loader or change the historical binary.",
+  "files": [
+    {
+      "path": "upstream/expat-2.9.0.txt",
+      "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+      "upstream_url": "https://github.com/libexpat/libexpat/blob/R_2_9_0/expat/COPYING",
+      "git_blob_sha1": "c6d184a8aae845ce7bf4d195b214d8244d457f8f",
+      "selection": "Complete verified source file."
+    },
+    {
+      "path": "upstream/mpdecimal-4.0.0.txt",
+      "sha256": "2713324211652ce4a60e6e21e54f9dc3004299e591b0933a352f1a89c5fb53c2",
+      "upstream_url": "https://github.com/python/cpython-source-deps/blob/mpdecimal-4.0.0/COPYRIGHT.txt",
+      "git_blob_sha1": "a78c3f6abf749f384a54d1fad0a2800457cfead7",
+      "selection": "Complete verified source file."
+    },
+    {
+      "path": "upstream/cpython-3.14.10-mimalloc.rst",
+      "sha256": "abd4dfbda719040364ce8ef998ebce71bd7097bfd935c7f5e76e4b18e5251407",
+      "upstream_url": "https://github.com/python/cpython/blob/v3.14.10/Doc/license.rst",
+      "git_blob_sha1": "56073c9118f672e29917f0eaea7073edf253d884",
+      "selection": "Exact lines 1050-1074, inclusive, from verified source blob."
+    },
+    {
+      "path": "upstream/cpython-3.14.10-asyncio.rst",
+      "sha256": "cb0788aae23433306db776aa3cfe238dd5979de081036f440f21b6d46a6caccb",
+      "upstream_url": "https://github.com/python/cpython/blob/v3.14.10/Doc/license.rst",
+      "git_blob_sha1": "56073c9118f672e29917f0eaea7073edf253d884",
+      "selection": "Exact lines 1076-1103, inclusive, from verified source blob."
+    },
+    {
+      "path": "upstream/cpython-3.14.10-zstandard-bindings.rst",
+      "sha256": "386d83a8470bc642c2564f6eefab296f8fd4c43128b4a333a75b4b5e418a0bd7",
+      "upstream_url": "https://github.com/python/cpython/blob/v3.14.10/Doc/license.rst",
+      "git_blob_sha1": "56073c9118f672e29917f0eaea7073edf253d884",
+      "selection": "Exact lines 1137-1172, inclusive, from verified source blob."
+    },
+    {
+      "path": "upstream/cpython-3.14.10-unicode-database.rst",
+      "sha256": "69d6c0c08f68103a898bed91ee025e8afb7c7cd34eb94e8b6caab904310d5647",
+      "upstream_url": "https://github.com/python/cpython/blob/v3.14.10/Doc/license.rst",
+      "git_blob_sha1": "56073c9118f672e29917f0eaea7073edf253d884",
+      "selection": "Exact lines 1174-1220, inclusive, from verified source blob."
+    },
+    {
+      "path": "upstream/cpython-3.14.10-hacl-sha2-license.txt",
+      "sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c",
+      "upstream_url": "https://github.com/python/cpython/blob/v3.14.10/Modules/_hacl/Hacl_Hash_SHA2.c",
+      "git_blob_sha1": "d2ee0c9ef5172104df324002881df9da700619bd",
+      "selection": "Exact lines 1-23, inclusive, from verified source blob."
+    },
+    {
+      "path": "upstream/zlib-ng-2.2.4.md",
+      "sha256": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee",
+      "upstream_url": "https://github.com/zlib-ng/zlib-ng/blob/2.2.4/LICENSE.md",
+      "git_blob_sha1": "e866d7ac18620a2229727e3a0512ab688176cbd8",
+      "selection": "Complete verified source file."
+    },
+    {
+      "path": "upstream/openssl-3.5.9.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+      "upstream_url": "https://github.com/python/cpython-source-deps/blob/openssl-3.5.9/LICENSE.txt",
+      "git_blob_sha1": "49cc83d2ee29d13453188217f0e4edd70c7f842f",
+      "selection": "Complete verified source file."
+    },
+    {
+      "path": "upstream/libtommath-1.3.0.txt",
+      "sha256": "2fa64b163659f41965c9815882a8296d3d03ff546b76153e11445f9bdecf955a",
+      "upstream_url": "https://github.com/python/cpython-source-deps/blob/tcl-9.0.4.0/libtommath/LICENSE",
+      "git_blob_sha1": "b23b3c8672b1937923c7f800b5f1d0ddd1c6cc28",
+      "selection": "Complete verified source file."
+    },
+    {
+      "path": "upstream/mimalloc-2.5.2.txt",
+      "sha256": "82ade5d7d9b029044b5fbbc326207fc47c2d44ee4dd71e8a559c36d728217de9",
+      "upstream_url": "https://github.com/microsoft/mimalloc/blob/v2.5.2/LICENSE",
+      "git_blob_sha1": "53315ebee557ac22f3396ea1781df0440c26bb15",
+      "selection": "Complete verified source file."
+    },
+    {
+      "path": "upstream/cpython-3.14.10-gus.rst",
+      "sha256": "eb24d364434ba68863dc823d18150f597d8ac60d7b2d4e421656a69883f1e605",
+      "upstream_url": "https://github.com/python/cpython/blob/v3.14.10/Doc/license.rst",
+      "git_blob_sha1": "56073c9118f672e29917f0eaea7073edf253d884",
+      "selection": "Exact lines 1105-1135, inclusive, from verified source blob."
+    }
+  ]
+}

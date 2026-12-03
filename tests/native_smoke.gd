@@ -1,0 +1,200 @@
+extends SceneTree
+
+const Boot = preload("res://native_boot.gd")
+const Save = preload("res://native_save.gd")
+const Solo = preload("res://native_solo.gd")
+const UI = preload("res://native_ui.gd")
+
+class Facade extends Node:
+	var active := false
+	var permit_replace := false
+	var manifest := {"save_header": {"format": "hood-modular.slot", "schema": 1, "modules": []}}
+	var seen_hud: Node
+	var accepted := false
+	var received_slot := 0
+	var retry: Callable
+	var mod_calls := 0
+
+	func can_replace_save_header(_previous: Variant, _slot: int) -> bool:
+		return permit_replace
+
+	func hud_observed(hud: Node) -> void:
+		seen_hud = hud
+
+	func authorize_slot(slot: int, callback: Callable) -> bool:
+		received_slot = slot
+		retry = callback
+		return accepted
+
+	func open_mods() -> void:
+		mod_calls += 1
+
+class NativeStatus extends RefCounted:
+	var available := true
+	func steam_available() -> bool:
+		return available
+
+class Account extends RefCounted:
+	var app := 5165390
+	var subscribed := false
+	func getAppID() -> int:
+		return app
+	func isSubscribedApp(id: int) -> bool:
+		return subscribed and id == app
+
+var failures := 0
+
+func expect(condition: bool, label: String) -> void:
+	if not condition:
+		failures += 1
+		printerr("FAIL: ", label)
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.has("--missing-account") or args.has("--wrong-profile"):
+		if args.has("--missing-account"):
+			OS.set_environment("HOOD_LOADER_USERDIR", OS.get_user_data_dir())
+		var boot := Node.new()
+		root.add_child(boot)
+		if Boot.allow_boot(boot):
+			printerr("FAIL: denied boot continued")
+			quit(99)
+		return
+	var account := Account.new()
+	var network := NativeStatus.new()
+	expect(not Boot.entitled(network, null), "missing account service")
+	expect(not Boot.entitled(network, RefCounted.new()), "unknown account service")
+	expect(not Boot.entitled(network, account), "unowned app")
+	account.subscribed = true
+	account.app = 987654
+	expect(not Boot.entitled(network, account), "wrong app ID")
+	account.app = 5165390
+	network.available = false
+	expect(not Boot.entitled(network, account), "unavailable native service")
+	network.available = true
+	expect(Boot.entitled(network, account), "subscribed to exact app")
+	expect(Boot.report_preference(account, &"loggedOn") == "unknown", "optional Cloud/account method")
+	expect(Boot.isolated_profile("C:\\Example\\ROAMING", "c:/example/roaming/"), "profile normalization")
+	expect(not Boot.isolated_profile("", "C:/Example"), "unverified empty profile")
+	expect(not Boot.isolated_profile("C:/One", "C:/Two"), "incorrect verified profile")
+
+	var facade := Facade.new()
+	facade.name = &"HoodLoader"
+	root.add_child(facade)
+	var subject := Node.new()
+	root.add_child(subject)
+	UI.observe_hud(subject)
+	expect(facade.seen_hud == null, "HUD delivery must be deferred")
+	await process_frame
+	expect(facade.seen_hud == subject, "HUD identity reaches facade")
+	var retries := [0]
+	expect(not UI.request_slot(subject, 2, func() -> void: retries[0] += 1), "pending slot denial")
+	expect(facade.received_slot == 2 and retries[0] == 0, "decline must not invoke retry")
+	facade.retry.call()
+	expect(retries[0] == 1, "retry callable preserved")
+	facade.accepted = true
+	expect(UI.request_slot(subject, 2, Callable()), "authorized slot can continue")
+
+	var siblings := VBoxContainer.new()
+	root.add_child(siblings)
+	var stock_row := Control.new()
+	stock_row.name = &"ReferenceRow"
+	siblings.add_child(stock_row)
+	var stock_button := Button.new()
+	stock_button.name = &"ReferenceButton"
+	stock_button.text = "Reference"
+	stock_row.add_child(stock_button)
+	var binding := func(row: Control, _button: Button, action: Callable, flag: bool) -> void:
+		expect(not flag, "clone must use the alternate native route")
+		row.gui_input.connect(func(_event: InputEvent) -> void: action.call())
+	UI.attach_mods_row(subject, stock_row, stock_button, binding)
+	UI.attach_mods_row(subject, stock_row, stock_button, binding)
+	var added := siblings.get_node_or_null("ModsRow") as Control
+	if added:
+		var button := added.get_node_or_null("ModsButton") as Button
+		expect(button != null and button.text == "MODS", "native Mods button name and copy")
+		expect(stock_button.text == "Reference" and added.get_index() == 0 and siblings.get_child_count() == 2, "clone keeps reference and original order")
+		if button:
+			button.pressed.emit()
+		added.gui_input.emit(InputEventMouseButton.new())
+		expect(facade.mod_calls == 2, "button and row each dispatch one action")
+	else:
+		expect(false, "clone must exist")
+
+	var directory := ProjectSettings.globalize_path("res://scratch")
+	var case_directory := directory.path_join("session")
+	expect(DirAccess.make_dir_recursive_absolute(case_directory) == OK, "isolated scratch directories")
+	OS.set_environment("HOOD_NATIVE_SLOTS", directory)
+	OS.set_environment("HOOD_LOADER_CASE", case_directory)
+	var session := "fedcba98765432100123456789abcdef"
+	OS.set_environment("HOOD_SLOT_SESSION", session)
+	expect(Save.external_slot(subject, 1).is_empty(), "inactive loader never redirects saves")
+	var fresh := {}
+	Save.retain_header(subject, fresh, true, null, 1)
+	expect(fresh.has("hood_modular") and fresh.hood_modular == null, "retain exact null presence when inactive")
+	facade.active = true
+	OS.unset_environment("HOOD_SLOT_SESSION")
+	expect(Save.external_slot(subject, 1).is_empty(), "private session ignores a stray shared directory")
+	OS.set_environment("HOOD_SLOT_SESSION", "invalid")
+	expect(Save.external_slot(subject, 1).is_empty(), "malformed session must not reroute saves")
+	OS.set_environment("HOOD_SLOT_SESSION", session)
+	var path := Save.external_slot(subject, 1)
+	expect(path == directory.path_join("slot_1.json") and Save.external_slot(subject, 5).is_empty(), "only numbered slots route externally")
+	Save.retain_header(subject, fresh, true, ["unknown"], 1)
+	expect(fresh.hood_modular == ["unknown"], "unrecognized header is preserved")
+	facade.permit_replace = true
+	Save.retain_header(subject, fresh, true, {}, 1)
+	expect(fresh.hood_modular == facade.manifest.save_header, "permitted header replaced")
+	fresh.hood_modular.modules.append("fixture-only")
+	expect(facade.manifest.save_header.modules.is_empty(), "header output is a deep copy")
+	var absent := {}
+	Save.retain_header(subject, absent, false, null, 0)
+	expect(not absent.has("hood_modular"), "unidentified slot remains untouched")
+	Save.retain_header(subject, absent, false, null, 4)
+	expect(absent.hood_modular == facade.manifest.save_header, "valid slot without prior header gets provenance")
+	# The production session manifest is loaded with JSON.parse_string.
+	facade.manifest = JSON.parse_string('{"save_header":{"format":"hood-modular.slot","schema":1,"modules":[{"module_id":"mobile-command-center","version":"1.0.3"}]}}')
+	var parsed_header: Dictionary = facade.manifest.save_header
+	expect(typeof(parsed_header.schema) == TYPE_FLOAT, "parsed session JSON schema is a float")
+	var canonical := {}
+	Save.retain_header(subject, canonical, false, null, 4)
+	var wire := JSON.stringify(canonical)
+	expect(typeof(canonical.hood_modular.schema) == TYPE_INT and wire.contains('"schema":1}'), "attached schema serializes as the exact integer token")
+	expect(typeof(parsed_header.schema) == TYPE_FLOAT and canonical.hood_modular.modules == parsed_header.modules, "canonical output does not mutate session manifest")
+
+	var receipt := case_directory.path_join("slot-write-1.json")
+	var content := "{\"input\":\"niño\"}\n"
+	Save.record_write(path, content)
+	Save.record_write(case_directory.path_join("slot_1.json"), content)
+	expect(not FileAccess.file_exists(receipt), "no receipt for absent or unrelated writes")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file:
+		expect(file.store_string(content), "synthetic disk write")
+		file.close()
+		Save.record_write(path, "stale contents")
+		expect(not FileAccess.file_exists(receipt), "no receipt for writes that do not verify")
+		Save.record_write(path, content)
+		var record: Variant = JSON.parse_string(FileAccess.get_file_as_string(receipt))
+		expect(record is Dictionary and record.get("session") == session and record.get("slot") == 1 and record.get("sha") == content.sha256_text(), "commit receipt has exact keys and UTF-8 SHA-256")
+		var changed := FileAccess.open(path, FileAccess.WRITE)
+		if changed:
+			expect(changed.store_string("second save"), "synthetic follow-up write")
+			changed.close()
+			Save.record_write(path, "second save")
+			var latest: Variant = JSON.parse_string(FileAccess.get_file_as_string(receipt))
+			expect(latest is Dictionary and latest.get("sha") == "second save".sha256_text(), "commit receipt updates without stale proof")
+		else:
+			expect(false, "synthetic follow-up write could not open")
+	else:
+		expect(false, "synthetic save could not open")
+
+	var peer := ENetMultiplayerPeer.new()
+	expect(Solo.start_loopback(peer) == OK, "solo startup on an ephemeral loopback socket")
+	expect(peer.host != null and peer.host.get_local_port() > 0 and peer.refuse_new_connections, "new peers refused before registration")
+	peer.close()
+	if failures == 0:
+		print("PASS: inert Godot adapter smoke checks")
+	quit(0 if failures == 0 else 1)

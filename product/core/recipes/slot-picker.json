@@ -1,0 +1,10 @@
+{
+  "target": "scripts/ui/menu_save_slots_window.gd",
+  "base": "6e2cd35a9a1b0b8ac3d05bf379f506d716f10184f12c2886b7a6cee78036b5b9",
+  "result": "080dc69e8c64b62df5c1c23ff3abe6eefd95aaf032c7296477a109c093c41af8",
+  "edits": [
+    [2702, 2702, ["\t\tpreload(\"res://hood_loader/native_ui.gd\").decorate_slot(self, ", [2704, 2708], ", ", [2739, 2744], ")\n"]],
+    [3540, 3540, ["\tif not preload(\"res://hood_loader/native_ui.gd\").request_slot(self, ", [2739, 2744], ", Callable(self, &\"", [3510, 3518], "\").bind(", [2739, 2744], ")):\n\t\treturn\n"]],
+    [9174, 9174, ["\tif not preload(\"res://hood_loader/native_ui.gd\").request_slot(self, ", [9203, 9218], ", Callable(self, &\"", [8711, 8725], "\")):\n\t\treturn\n"]]
+  ]
+}

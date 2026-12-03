@@ -1,0 +1,14 @@
+{
+  "target": "scripts/autoload/net_manager.gd",
+  "base": "52db936f2ebaa6156d75205ac0808d7513056ae2f8f4df157e04ff4e4f5c79f8",
+  "result": "933f7732e99ec0f72b9290b9b7c8a1452ef756cda904b5c590bc571e4affa641",
+  "edits": [
+    [4237, 4878, ["\tpass\n\n\n"]],
+    [6766, 6766, ["\tif ", [6673, 6684], " != 1:\n\t\t", [7343, 7353], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t\t", [7426, 7443], ".emit(", [7343, 7353], ")\n\t\treturn false\n"]],
+    [6872, 6930, ["\tvar ", [6877, 6880], " := preload(\"res://hood_loader/native_solo.gd\").start_loopback(", [6883, 6887], ")\n"]],
+    [7109, 7189, ["\t", [7110, 7121], "(", [6883, 6887], ", preload(\"res://hood_loader/native_solo.gd\").MODE_LABEL, ", [7173, 7187], ")\n"]],
+    [7314, 7878, ["\t", [7343, 7353], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t", [7426, 7443], ".emit(", [7343, 7353], ")\n\treturn false\n", "\n\n"]],
+    [8364, 8805, ["\t", [7343, 7353], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t", [7426, 7443], ".emit(", [7343, 7353], ")\n\treturn false\n", "\n\n"]],
+    [8879, 9527, ["\t", [7343, 7353], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t", [7426, 7443], ".emit(", [7343, 7353], ")\n\treturn false\n", "\n\n"]]
+  ]
+}

@@ -1,0 +1,40 @@
+Visual Studio Community REDIST provenance — private QA only
+
+The input is the official CPython 3.14.10 Windows x64 embed archive from
+https://www.python.org/downloads/release/python-31410/
+SHA-256: 90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159
+
+In this opt-in package, verify the full upstream archive and every original
+member, apply the loader's normal python314._pth customization, then replace
+only the following two binary members. The replacement bytes match the
+unmodified Microsoft-signed x64 files from Visual Studio Community 2026 Stable
+18.12.12412.261, VC/Redist/MSVC/14.52.37025/x64/Microsoft.VC145.CRT.
+Both replacement file versions are 14.52.37029.0.
+
+vcruntime140.dll
+  Original CPython member SHA-256:
+  d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7
+  Community REDIST replacement SHA-256:
+  eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0
+vcruntime140_1.dll
+  Original CPython member SHA-256:
+  a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e
+  Community REDIST replacement SHA-256:
+  a14b4a42a2c6df04d6d53a8340816023d953406f7f3d94996c7cab30c414ff63
+
+The resulting runtime is not the original CPython binary set. Its upstream
+LICENSE.txt and python.cat are retained unchanged; the original CPython catalog
+is not a signature for either replacement DLL. The build records the changed
+runtime lock and pins this notice and the updated runtime notice in the
+generated application integrity manifest. References to 14.51 in the
+general third-party inventory describe the default CPython archive variant.
+
+No redistribution approval or downstream acceptance is implied. Agreement
+to the Visual Studio Community IDE terms is not an end user's acceptance
+and does not establish permission for Microsoft code linked into CPython
+extension binaries. No changes to antivirus policy or checks are involved.
+Consult the publisher's terms independently:
+https://visualstudio.microsoft.com/license-terms/vs2026-ga-community/
+https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution
+
+Do not upload or share this private QA package.
