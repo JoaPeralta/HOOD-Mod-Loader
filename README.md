@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="#getting-started">Getting started</a> · <a href="#features">Features</a> · <a href="#for-mod-developers">For developers</a> · <a href="docs/PLAYER-GUIDE.es.md">Guía en español</a>
+  <a href="#getting-started">Getting started</a> · <a href="#features">Features</a> · <a href="#screenshots">Screenshots</a> · <a href="#for-mod-developers">For developers</a> · <a href="docs/PLAYER-GUIDE.es.md">Guía en español</a>
 </p>
 
 ---
@@ -37,6 +37,26 @@
 | **Modular by design** | Independent packages, dependency checks, conflict detection and explicit approval of new or changed mod contents. |
 | **Save awareness** | Records mod history in saves, warns when previously used mods are missing and creates local backups in supported scenarios. |
 | **Backup and recovery** | Manage and restore verified local checkpoints from Setup, or recover the original game startup without deleting your mod ZIPs or saves. |
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/assets/mods-menu.png" alt="In-game MODS menu showing Mobile Command Center and Tactical Sliding" width="100%">
+  <br><sub><strong>In-game mod manager</strong> — enable and disable independent modules without leaving HOOD.</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/assets/main-menu.png" alt="HOOD main menu with the integrated MODS entry" width="100%"></td>
+    <td width="50%" align="center"><img src="docs/assets/setup.png" alt="Windows Setup with install, update, recovery and backup controls" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><strong>Native menu integration</strong><br>Launch normally through Steam.</sub></td>
+    <td align="center"><sub><strong>Simple setup</strong><br>Install, update, recover and manage backups.</sub></td>
+  </tr>
+</table>
+
+*Screenshots from earlier builds are shown for illustration. The current release may look slightly different. Modules pictured are separate from the loader and are not bundled.*
 
 ## Compatibility
 
@@ -99,7 +119,7 @@ A matching game-version declaration does not guarantee compatibility. Packages a
 
 ## Trust and transparency
 
-The original loader code is open source under MIT. Neither the repository nor the release distributes copies of HOOD's code, assets or binaries. Setup is unsigned: verify the published checksums and keep Windows security enabled.
+The original loader code is open source under MIT. The loader does not distribute HOOD's original code, game resource files or binaries. The screenshots above illustrate its interface. Setup is unsigned: verify the published checksums and keep Windows security enabled.
 
 Setup downloads the official pinned Python runtime only during **Install / Update** when no valid local copy is available, and verifies its SHA-256 before use. It does not download community mods.
 
