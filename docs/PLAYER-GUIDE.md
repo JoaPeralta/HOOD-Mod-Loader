@@ -1,6 +1,6 @@
-# HOOD Mod Loader 1.4.3 — player guide
+# HOOD Mod Loader 1.4.4 — player guide
 
-**Early Access · Windows x64 · HOOD 0.14.31.0 / Steam build 27105890.** The loader is for single-player. The installer includes no mods. It uses the official embeddable Python ZIP, not a system Python install. Steam Cloud can stay enabled.
+**Early Access · Windows x64 · HOOD 0.14.32.0 / Steam build 27127081.** The loader is for single-player. The installer includes no mods. It uses the official embeddable Python ZIP, not a system Python install. Steam Cloud can stay enabled.
 
 [Guía en español](PLAYER-GUIDE.es.md) · [Known limitations](KNOWN-LIMITATIONS.md)
 
@@ -28,6 +28,7 @@ After a successful installation, **Backups** uses the verified local runtime, ev
 
 ## Update, recover and verify
 
+- For a 1.4.3 upgrade, use the same loader folder. Before the first 1.4.4 launch, move previously enabled module ZIPs out of `mods` if they have not been verified on the new build.
 - Run **Install / Update** to upgrade an existing HOOD Modular installation. The public name is now **HOOD Mod Loader**, but existing storage, backups and approvals are reused. The rename alone does not make you approve unchanged ZIPs again.
 - **Recover original** removes only the verified owned startup hook. **Uninstall** also removes verified loader files. Both keep your ZIPs, saves and backups. Setup does not replace or merge another mod's startup file.
 - Match the downloaded file's SHA-256 against **SHA256SUMS.txt**. In PowerShell you can run `Get-FileHash -Algorithm SHA256 -LiteralPath '.\HOOD Mod Loader Setup.exe'` in the release folder. The hashes check file integrity, not who published them. Setup is unsigned; verify its source and do not disable Windows security.

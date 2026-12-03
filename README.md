@@ -43,7 +43,7 @@
 > [!IMPORTANT]
 > **Early Access · Single-player only · Windows x64**
 >
-> Version **1.4.3** targets **HOOD 0.14.31.0 / Steam build 27105890**. Newer game builds have not been verified by this release and may require a loader update. If the game cannot start, use **Recover original** in Setup. See [known limitations](docs/KNOWN-LIMITATIONS.md) for details.
+> Version **1.4.4** targets **HOOD 0.14.32.0 / Steam build 27127081**. Newer game builds have not been verified by this release and may require a loader update. If the game cannot start, use **Recover original** in Setup. See [known limitations](docs/KNOWN-LIMITATIONS.md) for details.
 
 A legitimate Steam installation of HOOD is required. Steam Cloud can remain enabled; Steam manages synchronization and conflicts independently of the loader.
 
@@ -51,7 +51,7 @@ A legitimate Steam installation of HOOD is required. Steam Cloud can remain enab
 
 ### 1. Install
 
-Download [HOOD-Mod-Loader-1.4.3.zip](https://github.com/JoaPeralta/HOOD-Mod-Loader/releases/tag/v1.4.3), verify its [SHA-256](docs/RELEASE-1.4.3.md), and extract it to a local drive.
+Download [HOOD-Mod-Loader-1.4.4.zip](https://github.com/JoaPeralta/HOOD-Mod-Loader/releases/download/v1.4.4/HOOD-Mod-Loader-1.4.4.zip), verify its [SHA-256](docs/RELEASE-1.4.4.md), and extract it to a local drive.
 
 Close HOOD and wait for Steam to finish syncing. Run **HOOD Mod Loader Setup.exe** and choose **Install / Update**. If the game is not detected, use **Locate HOOD** to select the directory containing `HOOD.exe`.
 
@@ -105,7 +105,7 @@ Setup downloads the official pinned Python runtime only during **Install / Updat
 
 | Documentation | Details |
 | --- | --- |
-| [Release notes and SHA-256](docs/RELEASE-1.4.3.md) · [Changelog](docs/CHANGELOG.md) | Version history and release integrity |
+| [Release notes and SHA-256](docs/RELEASE-1.4.4.md) · [Changelog](docs/CHANGELOG.md) | Version history and release integrity |
 | [Known limitations](docs/KNOWN-LIMITATIONS.md) · [Validation](docs/VALIDATION.md) | Compatibility, tested scenarios and coverage limits |
 | [Network and dependencies](docs/NETWORK-AND-DEPENDENCIES.md) · [Third-party notices](THIRD-PARTY.md) | Download behavior, runtime and upstream terms |
 | [Security policy](SECURITY.md) · [Issues](https://github.com/JoaPeralta/HOOD-Mod-Loader/issues) | Security reporting and community feedback |

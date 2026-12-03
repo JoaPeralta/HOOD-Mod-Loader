@@ -1,5 +1,7 @@
 # 1.4.3 validation status
 
+For 1.4.4, see the separate [HOOD 27127081 compatibility evidence](COMPATIBILITY-27127081.md). The historical results below are not new 1.4.4 test runs.
+
 Target: Windows x64, HOOD 0.14.31.0 / Steam build 27105890. The proposed online Setup does not bundle the runtime and automatically fetches the verified Python.org archive only when needed during Install / Update. The installed loader is otherwise unchanged.
 
 ## Online Setup: changed paths only

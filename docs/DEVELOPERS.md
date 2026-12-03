@@ -1,6 +1,6 @@
-# HOOD Mod Loader 1.4.3 — developer guide
+# HOOD Mod Loader 1.4.4 — developer guide
 
-HOOD Mod Loader **1.4.3** is an Early Access loader for Windows x64. The installer does not bundle modules. The supported native loader target is Godot 4.7.2, HOOD **0.14.31.0** / Steam **27105890**. Authors declare their own target game version; this is independent of the loader's pinned native build. The schema-1 contract and module identifiers are unchanged. The loader does not build or redistribute the optional modules. The prior public name, HOOD Modular, remains in legacy storage and internal compatibility identifiers; changing it there is not part of the upgrade.
+HOOD Mod Loader **1.4.4** is an Early Access loader for Windows x64. The installer does not bundle modules. The supported native loader target is Godot 4.7.2, HOOD **0.14.32.0** / Steam **27127081**. Authors declare their own target game version; this is independent of the loader's pinned native build. The schema-1 contract and module identifiers are unchanged. The loader does not build or redistribute the optional modules. The prior public name, HOOD Modular, remains in legacy storage and internal compatibility identifiers; changing it there is not part of the upgrade.
 
 ## Mod ZIP layout
 
@@ -8,7 +8,7 @@ Put one directory whose name equals the module ID in the ZIP. Supply one manifes
 
 Example `my-note/mod.json`:
 
-    {"schema":1,"id":"my-note","version":"1.0.0","name":"My Note","author":"Example Studio","description":"Reports when a solo session starts.","game_version":"0.14.31.0","builds":[27105890],"dependencies":{},"resources":{"mods/my-note/note.gd":"note.gd"},"patches":{},"generators":[],"legacy_paths":[],"hooks":[{"event":"session.ready","script":"mods/my-note/note.gd","method":"on_session"}]}
+    {"schema":1,"id":"my-note","version":"1.0.0","name":"My Note","author":"Example Studio","description":"Reports when a solo session starts.","game_version":"0.14.32.0","builds":[27127081],"dependencies":{},"resources":{"mods/my-note/note.gd":"note.gd"},"patches":{},"generators":[],"legacy_paths":[],"hooks":[{"event":"session.ready","script":"mods/my-note/note.gd","method":"on_session"}]}
 
 Example `my-note/note.gd`:
 

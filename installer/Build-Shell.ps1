@@ -2,12 +2,12 @@
 param(
  [Parameter(Mandatory=$true)][string]$OutputDirectory,
  [Parameter(Mandatory=$true)][string]$PayloadZip,
- [ValidateSet('1.4.3','1.4.3-rc.4')][string]$Version='1.4.3-rc.4',
+ [ValidateSet('1.4.4','1.4.4-qa')][string]$Version='1.4.4-qa',
  [switch]$ExternalRuntime
 )
 $ErrorActionPreference='Stop'
-if (($Version -eq '1.4.3') -ne $ExternalRuntime.IsPresent) {
- throw 'Version 1.4.3 requires the external-runtime payload. Bundled-runtime builds are private QA only.'
+if (($Version -eq '1.4.4') -ne $ExternalRuntime.IsPresent) {
+ throw 'Version 1.4.4 requires the external-runtime payload. Bundled-runtime builds are private QA only.'
 }
 $zip=(Resolve-Path -LiteralPath $PayloadZip).ProviderPath
 if($ExternalRuntime){

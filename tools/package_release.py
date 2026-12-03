@@ -1,4 +1,4 @@
-"""Assemble a local, external-runtime 1.4.3 distribution for review."""
+"""Assemble a local, external-runtime 1.4.4 distribution for review."""
 import argparse
 import io
 import json
@@ -12,8 +12,8 @@ from types import SimpleNamespace
 build = SimpleNamespace(**runpy.run_path(str(Path(__file__).resolve().with_name("build_payload.py"))))
 SETUP = "HOOD Mod Loader Setup.exe"
 OUTPUT_DIR = build.BASE / "build"
-START = b"""HOOD Mod Loader 1.4.3 - Windows x64 / Early Access
-Targets HOOD 0.14.31.0, Steam build 27105890. Single-player only.
+START = b"""HOOD Mod Loader 1.4.4 - Windows x64 / Early Access
+Targets HOOD 0.14.32.0, Steam build 27127081. Single-player only.
 
 1. Extract this loader ZIP to a local fixed drive.
 2. Close HOOD, let Steam finish syncing, and run Setup: Install / Update.
@@ -91,6 +91,7 @@ def package(setup_file, payload_file, output):
         files = {name: archive.read(name) for name in text_members}
 
     files[SETUP] = setup
+    files["LICENSE"] = (build.BASE / "LICENSE").read_bytes()
     files["START-HERE.txt"] = START
     files["NETWORK-AND-DEPENDENCIES.md"] = (build.BASE / "docs/NETWORK-AND-DEPENDENCIES.md").read_bytes()
     files["product/runtime-files.json"] = (build.PRODUCT / "runtime-files.json").read_bytes()

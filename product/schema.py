@@ -6,7 +6,7 @@ from engine import BUILD,canon,digest,req,resource
 ID=r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
 VER=r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 EVENTS={"session.ready","hud.ready"}
-GAME_VERSION="0.14.31.0"  # Product version belonging to engine.BUILD's certified stock tuple.
+GAME_VERSION="0.14.32.0"  # Product version belonging to engine.BUILD's certified stock tuple.
 _GAME_PART=r"(?:0|[1-9][0-9]{0,5})"
 GAME_VER=r"\.".join([_GAME_PART]*4)
 

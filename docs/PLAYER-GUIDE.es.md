@@ -1,6 +1,6 @@
-# HOOD Mod Loader 1.4.3 — guía para jugadores
+# HOOD Mod Loader 1.4.4 — guía para jugadores
 
-**Acceso anticipado · Windows x64 · HOOD 0.14.31.0 / compilación 27105890 de Steam.** El loader es para el modo individual. El instalador no incluye mods. Utiliza el ZIP oficial de Python embebido, sin una instalación de Python en el sistema. Steam Cloud puede permanecer activado.
+**Acceso anticipado · Windows x64 · HOOD 0.14.32.0 / compilación 27127081 de Steam.** El loader es para el modo individual. El instalador no incluye mods. Utiliza el ZIP oficial de Python embebido, sin una instalación de Python en el sistema. Steam Cloud puede permanecer activado.
 
 [English player guide](PLAYER-GUIDE.md) · [Limitaciones conocidas en inglés](KNOWN-LIMITATIONS.md)
 
@@ -28,6 +28,7 @@ Después de instalar, **Backups** usa el runtime local verificado, incluso tras 
 
 ## Actualizar, recuperar y verificar
 
+- Para actualizar desde 1.4.3, usa la misma carpeta del loader. Antes del primer arranque con 1.4.4, mueve fuera de `mods` los archivos ZIP de los módulos habilitados que todavía no se hayan verificado con la nueva compilación.
 - Usa **Install / Update** para actualizar una instalación anterior de HOOD Modular. El nuevo nombre público es **HOOD Mod Loader**; conserva el almacenamiento, los respaldos y las autorizaciones existentes. El cambio de nombre por sí solo no exige volver a autorizar ZIP que no cambiaron.
 - **Recover original** retira solo el arranque verificado del loader. **Uninstall** también quita los archivos verificados del loader. Ambas opciones conservan los ZIP, las partidas y los respaldos. El instalador no reemplaza ni fusiona archivos de arranque ajenos.
 - Compara el SHA-256 del archivo descargado con **SHA256SUMS.txt**. En la carpeta de la versión, puedes ejecutar en PowerShell `Get-FileHash -Algorithm SHA256 -LiteralPath '.\HOOD Mod Loader Setup.exe'`. Los hashes verifican la integridad del archivo, no la identidad de quien lo publica. El instalador no está firmado; verifica su procedencia y no desactives la seguridad de Windows.

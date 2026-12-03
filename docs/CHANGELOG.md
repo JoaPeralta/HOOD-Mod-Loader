@@ -1,6 +1,11 @@
 # HOOD Mod Loader — changelog
 
-## 1.4.3 · Unpublished
+## 1.4.4 · Compatibility update
+
+- Support HOOD 0.14.32.0 / Steam build 27127081. The official game executable and resource pack have changed; the three tracked Steam libraries and all eight native integration preimages are unchanged. This support remains pinned to one exact build.
+- No feature, runtime-delivery or save-format changes. Separately distributed modules are not included or certified for the new build. See `docs/COMPATIBILITY-27127081.md` in the source repository.
+
+## 1.4.3 · Released
 
 - **Install / Update** reuses a verified private Python runtime or downloads and verifies the exact official archive from Python.org, with in-window progress. No separate prerequisite file is needed. The loader and backup tools use only the local runtime.
 - Preserves the stock-build checks, native save metadata correction, owned startup hook, and independent mod workflow from the development candidates below. Standalone modules are not part of this release; their gameplay checks are deferred.

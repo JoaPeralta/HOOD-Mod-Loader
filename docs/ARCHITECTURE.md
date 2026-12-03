@@ -20,7 +20,7 @@ The loader is additive. Its installer verifies an exact supported local Steam ga
 
 The eight recipes cover boot authorization, achievements, HUD observation, the MODS row, solo play selection, networking restrictions, numbered save commits, and slot selection. The boot adapter checks both the isolated profile and genuine Steam ownership. The network adapter confines the only allowed peer to loopback, refuses new connections, and leaves online host and join routes unavailable. The module format and ownership receipt are unchanged.
 
-The 1.4.3 download carries no Python or Microsoft runtime binaries. Setup verifies the embedded payload and the exact runtime member lock. It prefers a verified installed runtime, then the per-target private runtime cache. Only **Install / Update** may fetch the pinned official Python archive if neither local copy verifies, and Setup rechecks the game and install ownership before writing the installation. A fully verified local runtime snapshot is cached atomically for the backup window. See [network and dependencies](NETWORK-AND-DEPENDENCIES.md).
+The 1.4.4 download carries no Python or Microsoft runtime binaries. Setup verifies the embedded payload and the exact runtime member lock. It prefers a verified installed runtime, then the per-target private runtime cache. Only **Install / Update** may fetch the pinned official Python archive if neither local copy verifies, and Setup rechecks the game and install ownership before writing the installation. A fully verified local runtime snapshot is cached atomically for the backup window. See [network and dependencies](NETWORK-AND-DEPENDENCIES.md).
 
 ## Backup and recovery
 

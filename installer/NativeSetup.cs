@@ -11,10 +11,10 @@ using Microsoft.Win32.SafeHandles;
 
 namespace HoodShell {
 internal static class NativeSetup {
-    internal const string Build = "27105890";
+    internal const string Build = "27127081";
     static readonly Dictionary<string,string> Stock = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase) {
-        {"HOOD.exe", "ba2b4378514eb733788619e7e9a744818965c4355deb09acf57c481f9b0aab41"},
-        {"HOOD.pck", "ae1f00b64521be12c490ad16f5aa00d93a47e00fb3a3c0aab12a4bc29bd77477"},
+        {"HOOD.exe", "6eb631fcaa315146a97ab11cb3ac5bc202dab0a74c439a3f917596176b1d7761"},
+        {"HOOD.pck", "5acbca1dd329f79436bd6ea8f2cc0a4263fbed34376b28e857881d45dfd132c9"},
         {"libgodotsteam.windows.template_debug.x86_64.dll", "f45768d1bfc01eb4d97c317d24ed5dd2f95b1fb69b2c305fcf9b4d94850b4484"},
         {"libgodotsteam.windows.template_release.x86_64.dll", "7587b66cfc5a3ff4b5f8aadcc2f2050507576fb4f4d84dd333b1243d302b01e3"},
         {"steam_api64.dll", "8de54d32508e216c9135b8bf025749243d44e404c1c22a8e5fe35acecabe7a9c"}
