@@ -10,6 +10,10 @@ var list_box := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 var apply_button: Button
 var refresh_button: Button
+var compatibility_label: Label
+var compatibility_button: Button
+var compatibility_code := ""
+const NativeCoop = preload("res://hood_loader/native_solo.gd")
 var approval_box: PanelContainer
 var approval_count := 0
 var choice_icons: Dictionary = {}
@@ -134,6 +138,11 @@ func _ready() -> void:
 	box.add_child(toolbar)
 	button_for("Open mods folder", "OpenModsFolder", open_folder, toolbar)
 	refresh_button = button_for("Refresh list", "RefreshMods", refresh, toolbar)
+	compatibility_button = button_for("Copy multiplayer fingerprint", "CopyMultiplayerFingerprint", copy_multiplayer_fingerprint, toolbar)
+	compatibility_label = label_for("", box, 14, UIThemeLegacy.TEXT_DIM)
+	compatibility_label.name = "MultiplayerFingerprint"
+	compatibility_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	update_multiplayer_fingerprint()
 	note = label_for("", box, 14, UIThemeLegacy.TEXT_DIM)
 	note.hide()
 	var actions := HFlowContainer.new()
@@ -147,6 +156,24 @@ func _ready() -> void:
 	reflow()
 	close.grab_focus()
 	print("[HoodLoader] MODS PANEL rows=", rows.size())
+
+func update_multiplayer_fingerprint() -> void:
+	var loader := get_node("/root/HoodLoader")
+	var manifest: Dictionary = loader.get("manifest")
+	var content_sha := str(manifest.get("compatibility_base", ""))
+	compatibility_code = content_sha if NativeCoop.valid_compatibility_sha(content_sha) else ""
+	compatibility_button.disabled = compatibility_code.is_empty()
+	if compatibility_code.is_empty():
+		compatibility_label.text = wording("Multiplayer fingerprint unavailable: verified configuration is incomplete.")
+		return
+	compatibility_label.text = wording("Multiplayer fingerprint (running mods and packaged settings): %s") % compatibility_code
+	compatibility_label.text += "\n" + wording("Save difficulty and friendly fire are set by the host and are not part of this code.")
+
+func copy_multiplayer_fingerprint() -> void:
+	update_multiplayer_fingerprint()
+	if not compatibility_code.is_empty():
+		DisplayServer.clipboard_set(compatibility_code)
+		set_note(wording("Multiplayer fingerprint copied."))
 
 func reflow() -> void:
 	var screen := get_viewport().get_visible_rect().size
@@ -440,6 +467,7 @@ func _process(_dt: float) -> void:
 		for item: Dictionary in data.entries:
 			previous[item.id] = {"sha": item.sha, "selected": rows[item.id].button_pressed}
 		data = changed
+		update_multiplayer_fingerprint()
 		render_entries(previous)
 		set_note(wording("Mods list refreshed."))
 		return

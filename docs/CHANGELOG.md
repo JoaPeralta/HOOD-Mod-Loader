@@ -1,5 +1,14 @@
 # HOOD Mod Loader — changelog
 
+## 1.5.0-dev · Experimental multiplayer branch
+
+- Port native Steam co-op and manual mod fingerprint comparison to the exact 27172461 compatibility baseline. See [candidate scope and tests](MULTIPLAYER-CANDIDATE.md).
+
+## 1.4.5 · Unpublished compatibility update
+
+- Retarget to HOOD 0.14.34.0 / Steam build 27172461. Update the exact game file pins and affected native recipes; retain the existing Steam, stock-file and install-ownership checks. See [compatibility evidence](COMPATIBILITY-27172461.md).
+- The installer still does not include modules. Mobile Command Center and Tactical Sliding are separately packaged for local verification.
+
 ## 1.4.4 · Compatibility update
 
 - Support HOOD 0.14.32.0 / Steam build 27127081. The official game executable and resource pack have changed; the three tracked Steam libraries and all eight native integration preimages are unchanged. This support remains pinned to one exact build.

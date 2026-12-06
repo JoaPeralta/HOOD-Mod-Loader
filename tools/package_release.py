@@ -1,4 +1,4 @@
-"""Assemble a local, external-runtime 1.4.4 distribution for review."""
+"""Assemble a local, external-runtime 1.5.0-dev distribution for review."""
 import argparse
 import io
 import json
@@ -12,8 +12,8 @@ from types import SimpleNamespace
 build = SimpleNamespace(**runpy.run_path(str(Path(__file__).resolve().with_name("build_payload.py"))))
 SETUP = "HOOD Mod Loader Setup.exe"
 OUTPUT_DIR = build.BASE / "build"
-START = b"""HOOD Mod Loader 1.4.4 - Windows x64 / Early Access
-Targets HOOD 0.14.32.0, Steam build 27127081. Single-player only.
+START = b"""HOOD Mod Loader 1.5.0-dev - Windows x64 / Early Access
+Targets HOOD 0.14.34.0, Steam build 27172461. Experimental Steam co-op; private testing only.
 
 1. Extract this loader ZIP to a local fixed drive.
 2. Close HOOD, let Steam finish syncing, and run Setup: Install / Update.
@@ -25,8 +25,8 @@ Targets HOOD 0.14.32.0, Steam build 27127081. Single-player only.
 
 This ZIP includes neither Python nor Microsoft runtime binaries. It does not
 include HOOD, independent modules, or player data. Recovery and uninstallation
-do not download the runtime. See PLAYER-GUIDE.md, KNOWN-LIMITATIONS.md
-and NETWORK-AND-DEPENDENCIES.md.
+do not download the runtime. See PLAYER-GUIDE.md, KNOWN-LIMITATIONS.md,
+MULTIPLAYER-CANDIDATE.md and NETWORK-AND-DEPENDENCIES.md.
 
 The EXE is unsigned. Compare its SHA-256 to SHA256SUMS.txt from a trusted
 source. A file hash does not authenticate the publisher. Do not disable

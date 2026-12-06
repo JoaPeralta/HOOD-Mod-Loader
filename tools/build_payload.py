@@ -36,7 +36,7 @@ NATIVE = {
     "save-commit": "scripts/autoload/save_game.gd",
     "slot-picker": "scripts/ui/menu_save_slots_window.gd",
 }
-DOCS = set("PLAYER-GUIDE.md PLAYER-GUIDE.es.md DEVELOPERS.md CHANGELOG.md KNOWN-LIMITATIONS.md".split())
+DOCS = set("PLAYER-GUIDE.md PLAYER-GUIDE.es.md DEVELOPERS.md CHANGELOG.md KNOWN-LIMITATIONS.md MULTIPLAYER-CANDIDATE.md COMPATIBILITY-27172461.md".split())
 
 
 def digest(data):

@@ -1,8 +1,8 @@
 {
   "target": "scripts/boot.gd",
-  "base": "c8274d4fe7a052ffea78f287a38e7bc084e486dbc0ba957f5d982b41211f127f",
-  "result": "30f1016a497b8805e2ac73d6c0e54dacd9a3cfc992804a2cfe64e8d7ab8cde6d",
+  "base": "b1ebf4fa75d0d3bb04667357f29cbb0d6beb793d138f592663a9b15aad57b974",
+  "result": "7474f45a54d79f7e77a585c8cc8f066160b943a2a51d55e4f5aabdb449adfc27",
   "edits": [
-    [1183, 1183, ["\tif not preload(\"res://hood_loader/native_boot.gd\").allow_boot(self):\n\t\treturn\n"]]
+    [1671, 1671, ["\tif not preload(\"res://hood_loader/native_boot.gd\").allow_boot(self):\n\t\treturn\n"]]
   ]
 }

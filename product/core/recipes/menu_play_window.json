@@ -1,8 +1,10 @@
 {
   "target": "scripts/ui/menu_play_window.gd",
   "base": "0be82c8125bb4a475d75ccf65f6d158df612b0f05ab1cbe2def54c1f0e1dd610",
-  "result": "062312363d762878db2da1c601d4c51ddf52e8e555a7d126c5eed31f81e6779f",
+  "result": "ffce9081f9cf9402333fb9857827fa6e86874f50408d8105200af87088073305",
   "edits": [
-    [1991, 2010, ["\treturn [", [1999, 2009], "[0]]\n"]]
+    [1991, 2010, ["\tif preload(\"res://hood_loader/native_solo.gd\").steam_mode():\n\t\treturn [", [1999, 2009], "[0], ", [1999, 2009], "[1], ", [1999, 2009], "[2]]\n", "\treturn [", [1999, 2009], "[0]]\n"]],
+    [3923, 4009, []],
+    [10930, 10930, ["\t_connection_buttons[1].disabled = true\n"]]
   ]
 }

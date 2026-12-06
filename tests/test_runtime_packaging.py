@@ -1,7 +1,9 @@
 """Synthetic packaging checks; neither the runtime fixture nor Setup is executed."""
 import io
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,6 +14,10 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools import build_payload as build
+
+
+POWERSHELL = shutil.which("pwsh")
+WINDOWS_COMPILER = Path(os.environ.get("SystemRoot", "")) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
 
 
 class RuntimePackaging(unittest.TestCase):
@@ -111,6 +117,62 @@ class RuntimePackaging(unittest.TestCase):
     def test_external_delivery_cannot_be_combined_with_community_redist(self):
         with self.assertRaisesRegex(ValueError, "cannot include Community REDIST"):
             self.pack(community_redist_dir=self.redist, external_runtime=True)
+
+    def build_setup(self, packed, work, version="1.5.0-dev", external=True):
+        installer = work / "installer"
+        shutil.copytree(ROOT / "installer", installer)
+        payload = work / "test-payload.zip"
+        payload.write_bytes(packed)
+        dest = work / "build" / "setup"
+        args = [POWERSHELL, "-NoProfile", "-File", str(installer / "Build-Shell.ps1"),
+                "-Version", version, "-PayloadZip", str(payload), "-OutputDirectory", str(dest)]
+        if external:
+            args.append("-ExternalRuntime")
+        result = subprocess.run(args, cwd=work, capture_output=True, text=True, encoding="utf-8",
+                                errors="replace", timeout=60)
+        return result, dest
+
+    @unittest.skipUnless(os.name == "nt" and POWERSHELL and WINDOWS_COMPILER.is_file(),
+                         "PowerShell 7 and the Windows .NET x64 compiler required")
+    def test_build_shell_accepts_candidate_identity_in_both_runtime_modes(self):
+        for external, version in ((True, "1.5.0-dev"), (False, "1.5.0-dev-qa")):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                packed, _ = self.pack(external_runtime=external)
+                result, dest = self.build_setup(packed, Path(tmp), version, external)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                setup = (dest / "HOOD Mod Loader Setup.exe").read_bytes()
+                self.assertEqual(setup.count(packed), 1)
+
+    @unittest.skipUnless(os.name == "nt" and POWERSHELL, "PowerShell 7 on Windows required")
+    def test_build_shell_rejects_old_product_and_unbound_candidate_version_before_compilation(self):
+        packed, _ = self.pack(external_runtime=True)
+        with zipfile.ZipFile(io.BytesIO(packed)) as original:
+            files = {name: original.read(name) for name in original.namelist()}
+        current = files["engine.py"]
+        for old_identity in (True, False):
+            with self.subTest(old_identity=old_identity), tempfile.TemporaryDirectory() as tmp:
+                altered = files.copy()
+                if old_identity:
+                    altered["engine.py"] = current.replace(b'LOADER_VERSION="1.5.0-dev"', b'LOADER_VERSION="1.4.5"')
+                    contract = json.loads(altered["core/integrity.json"])
+                    contract["engine.py"] = build.digest(altered["engine.py"])
+                    altered["core/integrity.json"] = build.stable_json(contract)
+                    altered["loader.py"] = altered["loader.py"].replace(
+                        build.digest(files["core/integrity.json"]).encode(),
+                        build.digest(altered["core/integrity.json"]).encode())
+                    expected = "Payload product version does not match"
+                else:
+                    altered["engine.py"] = current + b"\n# The manifest does not authorize this edit.\n"
+                    expected = "Payload product version is not bound"
+                self.assertNotEqual(altered["engine.py"], current)
+                changed = io.BytesIO()
+                with zipfile.ZipFile(changed, "w") as fixture:
+                    for name, raw in altered.items():
+                        fixture.writestr(name, raw)
+                result, dest = self.build_setup(changed.getvalue(), Path(tmp))
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn(expected, result.stderr)
+                self.assertFalse(dest.exists(), "reject input before creating the compiler output directory")
 
     def test_full_upstream_archive_is_verified_before_redist_read(self):
         self.runtime_zip.write_bytes(self.runtime_zip.read_bytes() + b"changed")

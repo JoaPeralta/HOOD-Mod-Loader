@@ -14,6 +14,13 @@ class Facade extends Node:
 	var received_slot := 0
 	var retry: Callable
 	var mod_calls := 0
+	var coop_proof: Dictionary = {}
+	var overlay_verified := true
+
+	func take_coop_slot() -> Dictionary:
+		var proof := coop_proof
+		coop_proof = {}
+		return proof
 
 	func can_replace_save_header(_previous: Variant, _slot: int) -> bool:
 		return permit_replace
@@ -28,6 +35,9 @@ class Facade extends Node:
 
 	func open_mods() -> void:
 		mod_calls += 1
+
+class NativeSlots extends Node:
+	var slot_index := 1
 
 class NativeStatus extends RefCounted:
 	var available := true
@@ -107,6 +117,10 @@ func run() -> void:
 	stock_button.name = &"ReferenceButton"
 	stock_button.text = "Reference"
 	stock_row.add_child(stock_button)
+	var icon := Button.new()
+	var nav_targets: Array[Control] = [stock_row, icon]
+	UI.insert_mods_nav_target(nav_targets, stock_row)
+	expect(nav_targets == [stock_row, icon], "keyboard targets are unchanged without a Mods row")
 	var binding := func(row: Control, _button: Button, action: Callable, flag: bool) -> void:
 		expect(not flag, "clone must use the alternate native route")
 		row.gui_input.connect(func(_event: InputEvent) -> void: action.call())
@@ -114,6 +128,9 @@ func run() -> void:
 	UI.attach_mods_row(subject, stock_row, stock_button, binding)
 	var added := siblings.get_node_or_null("ModsRow") as Control
 	if added:
+		UI.insert_mods_nav_target(nav_targets, stock_row)
+		UI.insert_mods_nav_target(nav_targets, stock_row)
+		expect(nav_targets == [added, stock_row, icon], "keyboard target is inserted once in native row order")
 		var button := added.get_node_or_null("ModsButton") as Button
 		expect(button != null and button.text == "MODS", "native Mods button name and copy")
 		expect(stock_button.text == "Reference" and added.get_index() == 0 and siblings.get_child_count() == 2, "clone keeps reference and original order")
@@ -123,6 +140,16 @@ func run() -> void:
 		expect(facade.mod_calls == 2, "button and row each dispatch one action")
 	else:
 		expect(false, "clone must exist")
+	icon.free()
+
+	expect(Solo.valid_compatibility_sha("b".repeat(64)), "a complete SHA-256 is comparable")
+	expect(not Solo.valid_compatibility_sha("x".repeat(64)) and not Solo.valid_compatibility_sha(""), "invalid or unknown compatibility metadata cannot be shared")
+	expect(not Solo.steam_mode() and not Solo.steam_allowed(subject), "ordinary local tests cannot activate Steam")
+	OS.set_environment("HOOD_LOADER_INSTALL_MODE", "steam-permanent")
+	OS.set_environment("HOOD_LOADER_MODE", "play")
+	expect(Solo.steam_mode() and not Solo.steam_allowed(subject), "launch mode is insufficient without Steam entitlement")
+	OS.unset_environment("HOOD_LOADER_INSTALL_MODE")
+	OS.unset_environment("HOOD_LOADER_MODE")
 
 	var directory := ProjectSettings.globalize_path("res://scratch")
 	var case_directory := directory.path_join("session")
@@ -165,6 +192,24 @@ func run() -> void:
 	expect(typeof(canonical.hood_modular.schema) == TYPE_INT and wire.contains('"schema":1}'), "attached schema serializes as the exact integer token")
 	expect(typeof(parsed_header.schema) == TYPE_FLOAT and canonical.hood_modular.modules == parsed_header.modules, "canonical output does not mutate session manifest")
 
+	var slots := NativeSlots.new()
+	slots.name = &"SaveGame"
+	root.add_child(slots)
+	facade.coop_proof = {"slot": 1, "sha256": ""}
+	expect(not Solo.take_host_slot(subject).is_empty(), "authorized empty slot can be consumed")
+	expect(Solo.take_host_slot(subject).is_empty(), "authority is one-shot")
+	facade.coop_proof = {"slot": 1, "sha256": ""}
+	slots.slot_index = 2
+	expect(Solo.take_host_slot(subject).is_empty(), "different selected slot invalidates and consumes authority")
+	slots.slot_index = 1
+	expect(Solo.take_host_slot(subject).is_empty(), "failed attempt cannot reuse authority")
+	facade.coop_proof = {"slot": 1, "sha256": ""}
+	var in_progress := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if in_progress:
+		in_progress.close()
+		expect(Solo.take_host_slot(subject).is_empty(), "an in-progress save cannot be used to host")
+		DirAccess.remove_absolute(path + ".tmp")
+
 	var receipt := case_directory.path_join("slot-write-1.json")
 	var content := "{\"input\":\"niño\"}\n"
 	Save.record_write(path, content)
@@ -174,6 +219,10 @@ func run() -> void:
 	if file:
 		expect(file.store_string(content), "synthetic disk write")
 		file.close()
+		facade.coop_proof = {"slot": 1, "sha256": ""}
+		expect(Solo.take_host_slot(subject).is_empty(), "a changed slot invalidates authorization")
+		facade.coop_proof = {"slot": 1, "sha256": content.sha256_text()}
+		expect(not Solo.take_host_slot(subject).is_empty(), "unchanged verified content can be consumed")
 		Save.record_write(path, "stale contents")
 		expect(not FileAccess.file_exists(receipt), "no receipt for writes that do not verify")
 		Save.record_write(path, content)

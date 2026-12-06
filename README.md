@@ -14,7 +14,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3B82F6?style=flat-square"></a>
   <a href="https://github.com/JoaPeralta/HOOD-Mod-Loader/releases"><img alt="Total release downloads" src="https://img.shields.io/github/downloads/JoaPeralta/HOOD-Mod-Loader/total?style=flat-square&color=64748B"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-64748B?style=flat-square">
-  <img alt="Single-player Early Access" src="https://img.shields.io/badge/status-Early%20Access-E2A14B?style=flat-square">
+  <img alt="Early Access" src="https://img.shields.io/badge/status-Early%20Access-E2A14B?style=flat-square">
 </p>
 
 <p align="center">
@@ -41,9 +41,9 @@
 ## Compatibility
 
 > [!IMPORTANT]
-> **Early Access · Single-player only · Windows x64**
+> **Windows x64 · Published release: solo · Development branch: experimental Steam co-op**
 >
-> Version **1.4.4** targets **HOOD 0.14.32.0 / Steam build 27127081**. Newer game builds have not been verified by this release and may require a loader update. If the game cannot start, use **Recover original** in Setup. See [known limitations](docs/KNOWN-LIMITATIONS.md) for details.
+> The published **1.4.4** download targets **HOOD 0.14.32.0 / Steam build 27127081**. This worktree's **1.5.0-dev** candidate targets **HOOD 0.14.34.0 / Steam build 27172461** using the unpublished 1.4.5 compatibility baseline. See [multiplayer scope](docs/MULTIPLAYER-CANDIDATE.md) and [local build instructions](BUILD.md). If the game cannot start, use **Recover original** in Setup.
 
 A legitimate Steam installation of HOOD is required. Steam Cloud can remain enabled; Steam manages synchronization and conflicts independently of the loader.
 
@@ -51,11 +51,11 @@ A legitimate Steam installation of HOOD is required. Steam Cloud can remain enab
 
 ### 1. Install
 
-Download [HOOD-Mod-Loader-1.4.4.zip](https://github.com/JoaPeralta/HOOD-Mod-Loader/releases/download/v1.4.4/HOOD-Mod-Loader-1.4.4.zip), verify its [SHA-256](docs/RELEASE-1.4.4.md), and extract it to a local drive.
+For **27172461**, follow the [private candidate build instructions](BUILD.md). For **27127081**, use the published [1.4.4 ZIP](https://github.com/JoaPeralta/HOOD-Mod-Loader/releases/download/v1.4.4/HOOD-Mod-Loader-1.4.4.zip) and verify its [SHA-256](docs/RELEASE-1.4.4.md). Extract the matching ZIP to a local drive.
 
 Close HOOD and wait for Steam to finish syncing. Run **HOOD Mod Loader Setup.exe** and choose **Install / Update**. If the game is not detected, use **Locate HOOD** to select the directory containing `HOOD.exe`.
 
-Setup reuses a verified private Python runtime or downloads the pinned official archive from Python.org if needed. Internet is required for that download, but not by the installed loader or backup tool. No separate Python installation or manual prerequisite ZIP is required.
+Setup reuses a verified private Python runtime or downloads the pinned official archive from Python.org if needed. The download requires internet access. Once a verified runtime is installed, the loader and backup tool use it locally without downloading Python. Online co-op still requires internet access through Steam. No separate Python installation or manual prerequisite ZIP is required.
 
 ### 2. Add mods
 

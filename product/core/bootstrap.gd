@@ -6,6 +6,8 @@ var overlay_verified := false
 var manifest: Dictionary
 var bus: Node
 var waiting: Array[WeakRef] = []
+var coop_slot: Dictionary = {}
+var coop_slot_generation := 0
 
 func refuse(reason: String) -> void:
 	printerr("[HoodLoader] REFUSED ", reason)
@@ -126,6 +128,10 @@ func authentic_boot_passed() -> void:
 		if is_instance_valid(hud) and hud.is_inside_tree():
 			hud_observed(hud)
 	waiting.clear()
+	# The stock boot scene now owns the join/disconnect signals. Bind Steam only
+	# after entitlement, the private overlay, and native slot setup have passed.
+	if load("res://hood_loader/native_solo.gd").steam_allowed(net):
+		net.call("_bind_steam")
 
 func hud_observed(hud: Node) -> void:
 	if not active:
@@ -1135,6 +1141,24 @@ func add_slot_indicator(parent:Control,value:String,font:Font,ink:Color) -> void
 	item.add_theme_font_size_override("font_size",14)
 	item.add_theme_color_override("font_color",ink)
 
+func remember_coop_slot(slot: int, actual: String) -> void:
+	if not active or OS.get_environment("HOOD_LOADER_INSTALL_MODE") != "steam-permanent":
+		return
+	coop_slot = {"slot": slot, "sha256": actual}
+	coop_slot_generation += 1
+	var generation := coop_slot_generation
+	# Native slot selection emits slot_chosen synchronously. A solo, failed or
+	# cancelled selection cannot leave approval for another attempt.
+	var clear_approval := func() -> void:
+		if generation == coop_slot_generation:
+			coop_slot.clear()
+	get_tree().process_frame.connect(clear_approval, CONNECT_ONE_SHOT)
+
+func take_coop_slot() -> Dictionary:
+	var proof := coop_slot
+	coop_slot = {}
+	return proof
+
 func authorize_slot(slot:int,retry:Callable) -> bool:
 	if OS.get_environment("HOOD_SLOT_SESSION")=="":return true
 	var receipt:Variant=JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("HOOD_LOADER_CASE")+"/slot-session.json"))
@@ -1149,7 +1173,9 @@ func authorize_slot(slot:int,retry:Callable) -> bool:
 	var proof_path:=OS.get_environment("HOOD_LOADER_CASE")+"/slot-write-%d.json"%slot
 	if FileAccess.file_exists(proof_path):
 		var proof:Variant=JSON.parse_string(FileAccess.get_file_as_string(proof_path))
-		if proof is Dictionary and proof.get("session")==receipt.id and proof.get("slot")==slot and proof.get("sha")==actual:return true
+		if proof is Dictionary and proof.get("session")==receipt.id and proof.get("slot")==slot and proof.get("sha")==actual:
+			remember_coop_slot(slot, actual)
+			return true
 	if actual!=(str(baseline) if baseline!=null else ""):
 		refuse("Slot changed outside this launch; reopen to refresh backups")
 		return false
@@ -1162,12 +1188,14 @@ func authorize_slot(slot:int,retry:Callable) -> bool:
 			return false
 	if accepted_slots.get(slot,null)==actual:
 		accepted_slots.erase(slot)
+		remember_coop_slot(slot, actual)
 		return true
 	if is_instance_valid(warning_layer):return false
 	if not requires_warning:
 		if not version_notes.is_empty() and noticed_slot_versions.get(slot)!=actual:
 			noticed_slot_versions[slot]=actual
 			show_slot_version_notice(slot,version_notes)
+		remember_coop_slot(slot, actual)
 		return true
 	show_slot_warning(slot,risk,actual,retry)
 	return false

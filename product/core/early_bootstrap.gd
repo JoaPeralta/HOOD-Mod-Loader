@@ -154,6 +154,9 @@ func open_mods() -> void:
 func authorize_slot(slot: int,retry: Callable) -> bool:
 	return is_instance_valid(_managed) and _managed.call("authorize_slot",slot,retry)
 
+func take_coop_slot() -> Dictionary:
+	return _managed.call("take_coop_slot") if is_instance_valid(_managed) else {}
+
 func decorate_slot_tile(tile: Control,slot: int) -> void:
 	if is_instance_valid(_managed) and _managed.has_method("decorate_slot_tile"):
 		_managed.call("decorate_slot_tile",tile,slot)

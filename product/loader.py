@@ -26,7 +26,8 @@ def assemble(found,roots,trust):
     import carrier
     carrier.checked({"format":carrier.FORMAT,"schema":1,"modules":[{"module_id":m["id"],"version":m["version"]} for m in order]})
     stock=e.Pack(g.STEAM/"HOOD.pck")
-    data,foot=e.render(ROOT,stock,order,{"hood_loader/"+n:(ROOT/"core"/n).read_bytes() for n in e.OVERLAY_ASSETS})
+    compatibility_base=e.multiplayer_base(order,version,s.GAME_VERSION)
+    data,foot=e.render(ROOT,stock,order,{"hood_loader/"+n:(ROOT/"core"/n).read_bytes() for n in e.OVERLAY_ASSETS},compatibility_base)
     graph={"schema":1,"build":e.BUILD,"platform":version,"modules":[[m["id"],m["version"],m["_digest"]] for m in order]}
     rid=digest(canon(graph));cache=g.safe(g.DATA/"cache");cache.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cache) as tmp:

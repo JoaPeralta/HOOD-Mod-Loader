@@ -1,14 +1,21 @@
 {
   "target": "scripts/autoload/net_manager.gd",
-  "base": "52db936f2ebaa6156d75205ac0808d7513056ae2f8f4df157e04ff4e4f5c79f8",
-  "result": "933f7732e99ec0f72b9290b9b7c8a1452ef756cda904b5c590bc571e4affa641",
+  "base": "1ed168cb8f29a19782e44dc47657f1267b5b2cb821e3ef72a3eecccf8874c3f8",
+  "result": "adf780fcbeb259411ee89227dacd3687d76aa600e1aa078444c16b779607e162",
   "edits": [
-    [4237, 4878, ["\tpass\n\n\n"]],
-    [6766, 6766, ["\tif ", [6673, 6684], " != 1:\n\t\t", [7343, 7353], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t\t", [7426, 7443], ".emit(", [7343, 7353], ")\n\t\treturn false\n"]],
-    [6872, 6930, ["\tvar ", [6877, 6880], " := preload(\"res://hood_loader/native_solo.gd\").start_loopback(", [6883, 6887], ")\n"]],
-    [7109, 7189, ["\t", [7110, 7121], "(", [6883, 6887], ", preload(\"res://hood_loader/native_solo.gd\").MODE_LABEL, ", [7173, 7187], ")\n"]],
-    [7314, 7878, ["\t", [7343, 7353], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t", [7426, 7443], ".emit(", [7343, 7353], ")\n\treturn false\n", "\n\n"]],
-    [8364, 8805, ["\t", [7343, 7353], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t", [7426, 7443], ".emit(", [7343, 7353], ")\n\treturn false\n", "\n\n"]],
-    [8879, 9527, ["\t", [7343, 7353], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t", [7426, 7443], ".emit(", [7343, 7353], ")\n\treturn false\n", "\n\n"]]
+    [1726, 1726, ["const HoodNativeCoop = preload(\"res://hood_loader/native_solo.gd\")\nvar _hood_pending_host_slot: Dictionary = {}\nvar _hood_pending_host_until := 0\nvar _hood_lobby_creation_in_flight := false\nvar _hood_join_lobby_in_flight := 0\n\n\n"]],
+    [2102, 2116, ["\tpass"]],
+    [6801, 6801, ["\tif ", [6708, 6719], " != 1:\n\t\t", [7378, 7388], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t\t", [7461, 7478], ".emit(", [7378, 7388], ")\n\t\treturn false\n"]],
+    [6907, 6965, ["\tvar ", [6912, 6915], " := preload(\"res://hood_loader/native_solo.gd\").start_loopback(", [6918, 6922], ")\n"]],
+    [7144, 7224, ["\t", [7145, 7156], "(", [6918, 6922], ", preload(\"res://hood_loader/native_solo.gd\").MODE_LABEL, ", [7208, 7222], ")\n"]],
+    [7349, 7349, ["\tvar hood_slot := HoodNativeCoop.take_host_slot(self)\n\tif _hood_lobby_creation_in_flight or _hood_join_lobby_in_flight != 0:\n\t\tlast_error = \"A Steam lobby request is still pending. Wait or restart HOOD before retrying.\"\n\t\tprint(\"[HoodLoader] Ignored an overlapping Steam lobby request\")\n\t\treturn false\n\tif hood_slot.is_empty() or mode != Mode.OFFLINE or not HoodNativeCoop.steam_allowed(self):\n\t\tlast_error = \"Select a verified save slot before hosting with Steam.\"\n\t\tconnection_failed.emit(last_error)\n\t\treturn false\n"]],
+    [7522, 7522, ["\t_hood_lobby_creation_in_flight = true\n\t_hood_pending_host_slot = hood_slot\n\t_hood_pending_host_until = Time.get_ticks_msec() + 15000\n\tvar hood_deadline := _hood_pending_host_until\n\tvar hood_timeout := func() -> void:\n\t\tif _hood_lobby_creation_in_flight and _steam_hosting and hood_deadline == _hood_pending_host_until:\n\t\t\t_steam_hosting = false\n\t\t\t_hood_pending_host_slot.clear()\n\t\t\tlast_error = \"Steam did not finish opening the lobby. Wait or restart HOOD before retrying.\"\n\t\t\tconnection_failed.emit(last_error)\n\tget_tree().create_timer(15.0).timeout.connect(hood_timeout)\n"]],
+    [8399, 8840, ["\t", [7378, 7388], " = preload(\"res://hood_loader/native_solo.gd\").DENIAL\n\t", [7461, 7478], ".emit(", [7378, 7388], ")\n\treturn false\n", "\n\n"]],
+    [8914, 8914, ["\tif _hood_lobby_creation_in_flight or _hood_join_lobby_in_flight != 0:\n\t\tlast_error = \"A Steam lobby request is still pending. Wait or restart HOOD before retrying.\"\n\t\tprint(\"[HoodLoader] Ignored an overlapping Steam lobby request\")\n\t\treturn false\n\tif not HoodNativeCoop.steam_allowed(self):\n\t\tlast_error = \"Steam co-op requires an active verified loader session.\"\n\t\tconnection_failed.emit(last_error)\n\t\treturn false\n"]],
+    [9448, 9448, ["\t_hood_join_lobby_in_flight = lobby_id\n"]],
+    [12464, 12464, ["\t_hood_pending_host_slot.clear()\n"]],
+    [20377, 20409, ["\tif not _hood_lobby_creation_in_flight:\n\t\treturn\n\t_hood_lobby_creation_in_flight = false\n\tif not _steam_hosting:\n\t\tif result == Steam.RESULT_OK and lobby_id != 0 and steam_available():\n\t\t\tSteam.leaveLobby(lobby_id)\n\t\treturn"]],
+    [20410, 20410, ["\tvar hood_slot := _hood_pending_host_slot\n\t_hood_pending_host_slot = {}\n\tif not HoodNativeCoop.steam_allowed(self) or hood_slot.is_empty() or Time.get_ticks_msec() > _hood_pending_host_until \\\n\t\t\tor hood_slot != HoodNativeCoop.current_slot_proof(self):\n\t\t_steam_hosting = false\n\t\tif result == Steam.RESULT_OK and lobby_id != 0 and steam_available():\n\t\t\tSteam.leaveLobby(lobby_id)\n\t\tlast_error = \"The selected save slot or verified Steam session changed before hosting.\"\n\t\tconnection_failed.emit(last_error)\n\t\treturn\n"]],
+    [21344, 21344, ["\t# Steam also signals lobby entry for the host and can deliver a late\n\t# callback after cancellation. Only consume the exact client request.\n\tif lobby_id == 0 or lobby_id != _hood_join_lobby_in_flight:\n\t\treturn\n\t_hood_join_lobby_in_flight = 0\n\tif _pending_steam_join_lobby != lobby_id or mode != Mode.OFFLINE or not HoodNativeCoop.steam_allowed(self):\n\t\tif response == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS and lobby_id != steam_lobby_id and steam_available():\n\t\t\tSteam.leaveLobby(lobby_id)\n\t\tif _pending_steam_join_lobby == lobby_id:\n\t\t\t_pending_steam_join_lobby = 0\n\t\t\tlast_error = \"The verified Steam session ended before joining.\"\n\t\t\tconnection_failed.emit(last_error)\n\t\treturn\n"]]
   ]
 }

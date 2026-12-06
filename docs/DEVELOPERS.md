@@ -1,6 +1,6 @@
-# HOOD Mod Loader 1.4.4 — developer guide
+# HOOD Mod Loader 1.5.0-dev — developer guide
 
-HOOD Mod Loader **1.4.4** is an Early Access loader for Windows x64. The installer does not bundle modules. The supported native loader target is Godot 4.7.2, HOOD **0.14.32.0** / Steam **27127081**. Authors declare their own target game version; this is independent of the loader's pinned native build. The schema-1 contract and module identifiers are unchanged. The loader does not build or redistribute the optional modules. The prior public name, HOOD Modular, remains in legacy storage and internal compatibility identifiers; changing it there is not part of the upgrade.
+HOOD Mod Loader **1.5.0-dev** is an Early Access loader for Windows x64. The installer does not bundle modules. The supported native loader target is Godot 4.7.2, HOOD **0.14.34.0** / Steam **27172461**. Authors declare their own target game version; this is independent of the loader's pinned native build. Module identifiers and manifest schema 1 are unchanged; this branch adds the optional [multiplayer configuration declaration](MULTIPLAYER-CANDIDATE.md). The loader does not build or redistribute the optional modules. The prior public name, HOOD Modular, remains in legacy storage and internal compatibility identifiers; changing it there is not part of the upgrade.
 
 ## Mod ZIP layout
 
@@ -8,7 +8,7 @@ Put one directory whose name equals the module ID in the ZIP. Supply one manifes
 
 Example `my-note/mod.json`:
 
-    {"schema":1,"id":"my-note","version":"1.0.0","name":"My Note","author":"Example Studio","description":"Reports when a solo session starts.","game_version":"0.14.32.0","builds":[27127081],"dependencies":{},"resources":{"mods/my-note/note.gd":"note.gd"},"patches":{},"generators":[],"legacy_paths":[],"hooks":[{"event":"session.ready","script":"mods/my-note/note.gd","method":"on_session"}]}
+    {"schema":1,"id":"my-note","version":"1.0.0","name":"My Note","author":"Example Studio","description":"Reports when the managed loader session starts.","game_version":"0.14.34.0","builds":[27172461],"dependencies":{},"resources":{"mods/my-note/note.gd":"note.gd"},"patches":{},"generators":[],"legacy_paths":[],"hooks":[{"event":"session.ready","script":"mods/my-note/note.gd","method":"on_session"}]}
 
 Example `my-note/note.gd`:
 
@@ -20,7 +20,7 @@ Example `my-note/note.gd`:
 
 Package `resources` under your module namespace. No DLLs, executables, arbitrary installer commands, linked or escaping paths, or arbitrary native-resource shadows. Discoveries and previews never run packages. Changed content needs explicit approval. A package replacement can keep its requested enabled state but will not execute without new approval. Mod code is not a security sandbox. No automatic downloads, mod-specific save analysis, semantic patch merging, or multiplayer replication is provided.
 
-Hooks (`session.ready`, `hud.ready`) dispatch after native Steam ownership checks, in deterministic dependency order. Hook arguments are isolated data copies. The mode remains single-player.
+Hooks (`session.ready`, `hud.ready`) dispatch after native Steam ownership checks, in deterministic dependency order. Hook arguments are isolated data copies. Published 1.4.4 is solo-only. This branch enables [experimental native Steam co-op](MULTIPLAYER-CANDIDATE.md), with no managed LAN/direct-IP support or custom multiplayer protocol. Dispatching a hook does not make it safe to replicate, and co-op has not been verified with two Steam accounts.
 
 ## Steam and storage boundaries
 

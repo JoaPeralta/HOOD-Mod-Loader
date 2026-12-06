@@ -1,1 +1,1 @@
-{"base":"3d55697e9404728029ee682dd7cfb9e184e701ec02df9f29638d605d7329193c","edits":[[4261,4261,["\tpreload(\"res://hood_loader/native_ui.gd\").observe_hud(self)\n"]]],"result":"7138ffe949f085eb0cd998f562598357a5ae7f45e3db72f1983e4ea51294ee26","target":"scripts/ui/hud.gd"}
+{"base":"7e7619c4c967be239b3bdf63bc124b3a8a748757e625af3260c18dd5356107b4","edits":[[4261,4261,["\tpreload(\"res://hood_loader/native_ui.gd\").observe_hud(self)\n"]]],"result":"306be0641fe5f2a4b7d2b958354e26957f96a080583c1779d0374f7968de31cb","target":"scripts/ui/hud.gd"}

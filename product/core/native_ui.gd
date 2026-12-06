@@ -44,3 +44,11 @@ static func attach_mods_row(menu: Node, stock_row: Control, stock_button: Button
 	bind_route.call(row, button, open_mods, false)
 	if not button.pressed.is_connected(open_mods):
 		button.pressed.connect(open_mods)
+
+static func insert_mods_nav_target(targets: Array[Control], stock_row: Control) -> void:
+	var index := targets.find(stock_row)
+	if index < 0 or not is_instance_valid(stock_row) or not is_instance_valid(stock_row.get_parent()):
+		return
+	var row := stock_row.get_parent().get_node_or_null("ModsRow") as Control
+	if is_instance_valid(row) and not targets.has(row):
+		targets.insert(index, row)

@@ -3,8 +3,9 @@ import bisect, hashlib, json, os, re, struct, zipfile
 from pathlib import Path
 from core import gdtext, finish
 
-BUILD=27127081
-FILES={"HOOD.pck":"5acbca1dd329f79436bd6ea8f2cc0a4263fbed34376b28e857881d45dfd132c9","HOOD.exe":"6eb631fcaa315146a97ab11cb3ac5bc202dab0a74c439a3f917596176b1d7761","steam_api64.dll":"8de54d32508e216c9135b8bf025749243d44e404c1c22a8e5fe35acecabe7a9c","libgodotsteam.windows.template_debug.x86_64.dll":"f45768d1bfc01eb4d97c317d24ed5dd2f95b1fb69b2c305fcf9b4d94850b4484","libgodotsteam.windows.template_release.x86_64.dll":"7587b66cfc5a3ff4b5f8aadcc2f2050507576fb4f4d84dd333b1243d302b01e3"}
+BUILD=27172461
+LOADER_VERSION="1.5.0-dev"
+FILES={"HOOD.pck":"99ddf08ba6aa957a9a604cb36e77c8abdd325502dc247c93bf9a6a688f1f4bf4","HOOD.exe":"388316f7ce4d790b9b25e3f8354035da689fea6e454cf5f164acae4b7b06603e","steam_api64.dll":"8de54d32508e216c9135b8bf025749243d44e404c1c22a8e5fe35acecabe7a9c","libgodotsteam.windows.template_debug.x86_64.dll":"f45768d1bfc01eb4d97c317d24ed5dd2f95b1fb69b2c305fcf9b4d94850b4484","libgodotsteam.windows.template_release.x86_64.dll":"7587b66cfc5a3ff4b5f8aadcc2f2050507576fb4f4d84dd333b1243d302b01e3"}
 def req(ok,msg):
     if not ok: raise ValueError(msg)
 def digest(b):return hashlib.sha256(b).hexdigest()
@@ -48,7 +49,20 @@ def apply(src,edits):
 GUARDS={"scripts/ui/main_menu.gd","scripts/ui/menu_save_slots_window.gd","scripts/autoload/save_game.gd","scripts/boot.gd","scripts/ui/menu_play_window.gd","scripts/autoload/net_manager.gd","scripts/autoload/achievements.gd"}
 OVERLAY_ASSETS=("gate.tscn","gate.gd","bus.gd","menu.gd","visual_probe.gd","native_boot.gd","native_solo.gd","native_ui.gd","native_save.gd")
 CORE_RECIPES=frozenset("achievements boot hud_observer main_menu menu_play_window net_manager save-commit slot-picker".split())
-def render(root,stock,modules,assets):
+def multiplayer_base(modules,platform,game_version):
+    """Describe the exact running resolution; absence of a config declaration is unknown."""
+    if any("multiplayer_config" not in m for m in modules):
+        return ""
+    return digest(canon({
+        "format":"hood-multiplayer-content-v1",
+        "game":{"version":game_version,"build":BUILD,"stock":FILES["HOOD.pck"]},
+        "loader":{"version":LOADER_VERSION,"platform":platform},
+        "modules":[{"id":m["id"],"version":m["version"],"sha256":m["_digest"],
+                    "dependencies":m["dependencies"],"settings":m["multiplayer_config"]}
+                   for m in modules],
+    }))
+
+def render(root,stock,modules,assets,compatibility_base):
     # Modules are ordered verified snapshots, not file names reopened from mutable install folders.
     out=dict(assets); owners={k.lower():"platform" for k in out}; writes={};hooks=[]; footprint={}
     stock_lower={n.lower() for n in stock.idx}
@@ -96,7 +110,7 @@ def render(root,stock,modules,assets):
         for l,r in zip(edits,edits[1:]):req(l[1]<=r[0] and l[0]!=r[0],f"Overlapping native edits at {target}: {l[3]} / {r[3]}")
         add(target,apply(source,[(a,b,v) for a,b,v,_ in edits]).encode(),"composed")
         add(target+".remap",f'[remap]\npath="res://{target}"\n'.encode(),"composed",True)
-    add("hood_loader/session.json",canon({"hooks":hooks,"modules":[m["id"] for m in modules],"native":sorted(writes),"save_header":{"format":"hood-modular.slot","schema":1,"modules":[{"module_id":m["id"],"version":m["version"]} for m in modules]}}),"platform")
+    add("hood_loader/session.json",canon({"hooks":hooks,"modules":[m["id"] for m in modules],"compatibility_base":compatibility_base,"native":sorted(writes),"save_header":{"format":"hood-modular.slot","schema":1,"modules":[{"module_id":m["id"],"version":m["version"]} for m in modules]}}),"platform")
     return out,footprint
 def write_zip(path,payloads):
     with zipfile.ZipFile(path,"x") as z:

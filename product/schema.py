@@ -6,7 +6,7 @@ from engine import BUILD,canon,digest,req,resource
 ID=r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
 VER=r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 EVENTS={"session.ready","hud.ready"}
-GAME_VERSION="0.14.32.0"  # Product version belonging to engine.BUILD's certified stock tuple.
+GAME_VERSION="0.14.34.0"  # Product version belonging to engine.BUILD's certified stock tuple.
 _GAME_PART=r"(?:0|[1-9][0-9]{0,5})"
 GAME_VER=r"\.".join([_GAME_PART]*4)
 
@@ -31,7 +31,7 @@ def plain(p):
     s=p.lstat();req(not getattr(s,"st_file_attributes",0)&0x400 and not p.is_symlink() and (stat.S_ISDIR(s.st_mode) or (stat.S_ISREG(s.st_mode) and s.st_nlink==1)),"Not a plain local path: "+str(p))
 def validate(m):
     fields={"schema","id","version","name","builds","dependencies","resources","patches","generators","legacy_paths","hooks"}
-    req(isinstance(m,dict) and fields<=set(m) and not set(m)-fields-{"author","description","game_version"} and type(m["schema"])==int and m["schema"]==1,"Unsupported/incomplete manifest v1")
+    req(isinstance(m,dict) and fields<=set(m) and not set(m)-fields-{"author","description","game_version","multiplayer_config"} and type(m["schema"])==int and m["schema"]==1,"Unsupported/incomplete manifest v1")
     req(re.fullmatch(ID,m["id"]) and len(m["id"])<=48 and re.fullmatch(VER,m["version"]),"Invalid module id/version")
     if "game_version" in m:req(type(m["game_version"])==str and re.fullmatch(GAME_VER,m["game_version"]),"Invalid authored HOOD version; use four numeric components")
     for k,n in (("author",100),("description",700)):
@@ -39,6 +39,12 @@ def validate(m):
     req(isinstance(m["name"],str) and len(m["name"])<=100 and m["name"].isprintable(),"Invalid display name")
     req(isinstance(m["builds"],list) and 0<len(m["builds"])<=32 and all(type(i)==int and 0<i<=0xffffffff for i in m["builds"] ),"Expected build IDs")
     req(isinstance(m["dependencies"],dict) and all(re.fullmatch(ID,k) and re.fullmatch(VER,v) for k,v in m["dependencies"].items()),"Dependencies require exact versions")
+    if "multiplayer_config" in m:
+        config=m["multiplayer_config"]
+        req(type(config) is dict and len(config)<=64 and all(
+            re.fullmatch(r"[a-z][a-z0-9_]{0,47}",key) and
+            (type(value) is bool or type(value) is int and -(2**31)<=value<2**31)
+            for key,value in config.items()),"Invalid multiplayer gameplay configuration")
     for f in ("resources","patches"):
         req(isinstance(m[f],dict),"Invalid "+f)
         for n,v in m[f].items():resource(n);resource(v)

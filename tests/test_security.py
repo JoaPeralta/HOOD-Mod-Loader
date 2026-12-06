@@ -14,6 +14,7 @@ import discovery
 import engine
 import guard
 import local_paths
+import schema
 import shared
 from tools import build_payload
 
@@ -112,6 +113,29 @@ class RecipeBoundary(unittest.TestCase):
             engine.reconstruct(text, {**contract, "edits": [[0, 6, [[6, 12]]]]})
         with self.assertRaisesRegex(ValueError, "Reconstructed script mismatch"):
             engine.reconstruct(text, {**contract, "result": "0" * 64})
+
+    @unittest.skipUnless(os.environ.get("HOOD_LICENSED_STOCK"), "No licensed stock fixture supplied")
+    def test_exact_stock_core_overlay(self):
+        game = Path(os.environ["HOOD_LICENSED_STOCK"])
+        self.assertEqual({name: engine.sha(game / name) for name in engine.FILES}, engine.FILES)
+        stock = engine.Pack(game / "HOOD.pck")
+        core = ROOT / "product/core"
+        assets = {"hood_loader/" + name: (core / name).read_bytes() for name in engine.OVERLAY_ASSETS}
+        for path in sorted(self.recipes.glob("*.json")):
+            with self.subTest(recipe=path.name):
+                recipe = json.loads(path.read_bytes())
+                source = engine.gdtext.to_source(stock.read(recipe["target"] + "c"))
+                edits = engine.reconstruct(source, recipe)
+                self.assertEqual(engine.digest(engine.apply(source, edits).encode()), recipe["result"])
+                with self.assertRaisesRegex(ValueError, "Unrecognized stock source"):
+                    engine.reconstruct(source + "\n", recipe)
+        code = engine.multiplayer_base([], "a" * 64, schema.GAME_VERSION)
+        overlay, footprint = engine.render(ROOT / "product", stock, [], assets, code)
+        self.assertFalse(footprint)
+        self.assertEqual(len(overlay), len(assets) + 2 * len(engine.CORE_RECIPES) + 1)
+        session = json.loads(overlay["hood_loader/session.json"])
+        self.assertEqual(session["modules"], [])
+        self.assertEqual(session["compatibility_base"], code)
 
 
 class SaveHeaderWireCompatibility(unittest.TestCase):
