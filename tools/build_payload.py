@@ -19,7 +19,7 @@ COMMUNITY_REDIST_SHA = {
 }
 COMMUNITY_NOTICE = "notices/COMMUNITY-REDIST-14.52.txt"
 ROOT = set(
-    "backup_tool.py carrier.py direct.py discovery.py engine.py guard.py inbox.py loader.py local_paths.py "
+    "backup_tool.py bindings.py carrier.py direct.py discovery.py engine.py guard.py inbox.py loader.py local_paths.py "
     "menu.py migration.py packages.py permanent.py schema.py shared.py slot_tx.py steamlaunch.py watch.py".split()
 )
 CORE = {"core/" + name for name in (

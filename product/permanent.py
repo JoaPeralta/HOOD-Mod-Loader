@@ -9,6 +9,7 @@ import sys
 import time
 import traceback
 
+import bindings
 import guard as g
 import inbox
 import loader as l
@@ -76,6 +77,22 @@ def assemble_session(case, profile):
     return folder, env, ["res://" + t for t in targets]
 
 
+def finalize_session(case, folder, token, pid, steam_session, returncode):
+    auth = g.read(case / "permanent-auth.json", {})
+    if auth != {"token": token, "pid": pid}:
+        return False
+    req(g.session(True) == steam_session, "The active Steam account changed")
+    if returncode == 0:
+        # Controls and slot recovery are independent on a normal exit.
+        bindings.harvest(case, folder, steam_session[1])
+    shared.finish(case, g.read(case / "slot-session.json"))
+    if returncode != 42:
+        return False
+    menu.complete(case, folder)
+    bindings.harvest(case, folder, steam_session[1])
+    return True
+
+
 def run(token, pid, exe):
     req(re.fullmatch(r"[0-9a-f]{32}", token) and 0 < pid < 2**32, "Invalid HOOD process request")
     exe = require_local(exe)
@@ -97,6 +114,7 @@ def run(token, pid, exe):
             proc = steamlaunch.Process(pid, exe)
             steam_session = g.session(True)
             folder, env, targets = assemble_session(case, "default")
+            bindings.seed(case, folder, steam_session[1])
             env["HOOD_LOADER_PERMANENT_TOKEN"] = token
             # Re-read installed build and account before publishing. The
             # process itself verifies the exact pack and performs native auth.
@@ -118,13 +136,7 @@ def run(token, pid, exe):
                 if time.monotonic() - active_start > 33 and g.read(case / "permanent-mounted.json", {}) != {"token":token,"pid":pid}:
                     return
                 time.sleep(.22)
-            auth = g.read(case / "permanent-auth.json", {})
-            if auth == {"token": token, "pid": pid}:
-                req(g.session(True) == steam_session, "The active Steam account changed")
-                shared.finish(case, g.read(case / "slot-session.json"))
-                if proc.returncode == 42:
-                    menu.complete(case, folder)
-                    restart = True
+            restart = finalize_session(case, folder, token, pid, steam_session, proc.returncode)
     except Exception as exc:
         if not result.exists():
             atomic_text(result, {"ok": False, "token": token, "pid": pid, "reason": str(exc)})
