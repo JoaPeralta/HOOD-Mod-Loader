@@ -52,12 +52,95 @@ class Account extends RefCounted:
 	func isSubscribedApp(id: int) -> bool:
 		return subscribed and id == app
 
+class LocaleRules extends RefCounted:
+	static var automatic := "en"
+
+	static func os_locale() -> String:
+		return automatic
+
+class LocaleSettings extends RefCounted:
+	var language := ""
+	var _locale_override := false
+	var display_locale := "en"
+	var applied_engine_locale := ""
+	var applied := 0
+
+	func locale() -> String:
+		return display_locale
+
+	func _apply_language() -> void:
+		display_locale = LocaleRules.os_locale()
+		TranslationServer.set_locale(display_locale)
+		applied_engine_locale = TranslationServer.get_locale()
+		applied += 1
+
 var failures := 0
 
 func expect(condition: bool, label: String) -> void:
 	if not condition:
 		failures += 1
 		printerr("FAIL: ", label)
+
+func test_automatic_locale() -> void:
+	var initial_locale := TranslationServer.get_locale()
+	var fresh := LocaleSettings.new()
+	LocaleRules.automatic = "es"
+	TranslationServer.set_locale("es_AR")
+	Boot.sync_automatic_locale(fresh, LocaleRules, "es-AR")
+	expect(fresh.locale() == "es" and fresh.applied == 1 and fresh.language.is_empty(),
+		"fresh automatic regional Spanish synchronizes once without changing the preference")
+	expect(fresh.applied_engine_locale == "es" and TranslationServer.get_locale() == "es_AR",
+		"native Spanish application is retained for the dropdown while the engine region is restored")
+	Boot.sync_automatic_locale(fresh, LocaleRules, "es_AR")
+	expect(fresh.applied == 1 and TranslationServer.get_locale() == "es_AR",
+		"already synchronized Spanish is unchanged")
+
+	var normalized := LocaleSettings.new()
+	TranslationServer.set_locale("es")
+	Boot.sync_automatic_locale(normalized, LocaleRules, "es_AR")
+	expect(normalized.locale() == "es" and normalized.applied == 1 and TranslationServer.get_locale() == "es",
+		"engine language-only automatic Spanish can synchronize without changing engine language")
+
+	var explicit := LocaleSettings.new()
+	explicit.language = "en"
+	TranslationServer.set_locale("es_AR")
+	Boot.sync_automatic_locale(explicit, LocaleRules, "es_AR")
+	expect(explicit.applied == 0 and explicit.language == "en" and TranslationServer.get_locale() == "es_AR",
+		"saved explicit English is untouched")
+	explicit.language = ""
+	explicit._locale_override = true
+	Boot.sync_automatic_locale(explicit, LocaleRules, "es_AR")
+	expect(explicit.applied == 0 and TranslationServer.get_locale() == "es_AR",
+		"native CLI or pseudo locale override is untouched")
+
+	var engine_override := LocaleSettings.new()
+	TranslationServer.set_locale("ja")
+	Boot.sync_automatic_locale(engine_override, LocaleRules, "es_AR")
+	expect(engine_override.applied == 0 and TranslationServer.get_locale() == "ja",
+		"different explicit engine language is untouched")
+	TranslationServer.set_locale("es_ES")
+	Boot.sync_automatic_locale(engine_override, LocaleRules, "es_AR")
+	expect(engine_override.applied == 0 and TranslationServer.get_locale() == "es_ES",
+		"different explicit engine region is untouched")
+
+	LocaleRules.automatic = "pt_BR"
+	var portuguese := LocaleSettings.new()
+	TranslationServer.set_locale("pt_PT")
+	Boot.sync_automatic_locale(portuguese, LocaleRules, "pt_PT")
+	expect(portuguese.locale() == "pt_BR" and portuguese.applied == 1 and portuguese.applied_engine_locale == "pt_BR",
+		"stock Portuguese fallback remains the native dropdown language")
+	expect(TranslationServer.get_locale() == "pt_PT", "Portuguese engine region survives the stock apply")
+	Boot.sync_automatic_locale(portuguese, LocaleRules, "pt_PT")
+	expect(portuguese.applied == 1 and TranslationServer.get_locale() == "pt_PT", "Portuguese apply does not repeat")
+
+	LocaleRules.automatic = "en"
+	var english := LocaleSettings.new()
+	TranslationServer.set_locale("en")
+	Boot.sync_automatic_locale(english, LocaleRules, "en-US")
+	expect(english.applied == 0 and english.language.is_empty(), "matching automatic English is untouched")
+	Boot.sync_automatic_locale(english, null, "en")
+	expect(english.applied == 0, "missing native locale helper does not change preferences")
+	TranslationServer.set_locale(initial_locale)
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -73,6 +156,7 @@ func run() -> void:
 			printerr("FAIL: denied boot continued")
 			quit(99)
 		return
+	test_automatic_locale()
 	var account := Account.new()
 	var network := NativeStatus.new()
 	expect(not Boot.entitled(network, null), "missing account service")

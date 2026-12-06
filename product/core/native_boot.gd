@@ -17,6 +17,34 @@ static func report_preference(steam: Object, method: StringName) -> String:
 		return "unknown"
 	return str(bool(steam.call(method)))
 
+static func sync_automatic_locale(config: Object, locale_rules: Script, system_locale: String) -> void:
+	if not is_instance_valid(config) or config.get("language") != "" or config.get("_locale_override") != false:
+		return
+	if not config.has_method("locale") or not config.has_method("_apply_language"):
+		return
+	if not is_instance_valid(locale_rules) or not locale_rules.has_method("os_locale"):
+		return
+	var target: Variant = locale_rules.call("os_locale")
+	if not target is String or target.is_empty() or config.call("locale") == target:
+		return
+	var effective_locale := TranslationServer.get_locale()
+	if system_locale.is_empty() or effective_locale.is_empty():
+		return
+	var effective := TranslationServer.standardize_locale(effective_locale)
+	var native_locale := TranslationServer.standardize_locale(target)
+	# Godot consumes its own language flags before the script sees them.
+	# Do not replace a different engine locale. Reapplying the exact native
+	# target is also safe if the engine has already reduced the system locale.
+	if effective != TranslationServer.standardize_locale(system_locale) and effective != native_locale:
+		return
+	# A fresh managed profile skips native load_settings' locale apply.
+	# Run the stock in-memory hook without setting or saving the preference.
+	config.call("_apply_language")
+	# Stock Loc uses the game's supported language code. Keep the engine's
+	# previous region after updating the native selection and fonts.
+	if effective != native_locale and TranslationServer.get_locale() == native_locale:
+		TranslationServer.set_locale(effective_locale)
+
 static func allow_boot(boot: Node) -> bool:
 	var tree := boot.get_tree()
 	if not isolated_profile(OS.get_environment("HOOD_LOADER_USERDIR"), OS.get_user_data_dir()):
@@ -45,5 +73,8 @@ static func allow_boot(boot: Node) -> bool:
 			printerr("[HoodLoader] REFUSED Native startup facade is missing")
 			tree.quit(24)
 			return false
+		if loader.get("overlay_verified") == true:
+			var locale_rules := load("res://scripts/core/loc.gd") as Script
+			sync_automatic_locale(boot.get_node_or_null("/root/GameConfig"), locale_rules, OS.get_locale())
 		loader.call_deferred("native_boot_verified")
 	return true
